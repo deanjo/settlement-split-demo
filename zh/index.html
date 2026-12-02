@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="两位合伙人的入账净额分成工具。先用合成示例免费试算，调整比例查看精确金额，再按需购买英文界面的离线完整版。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Settlement Split — 合伙人入账净额分成免费试算</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Settlement Split · 两位合伙人的分成试算">
+  <meta property="og:description" content="用 105.99 美元合成入账净额免费试算。调整两位合伙人的比例，查看扣除退款和费用后的分成金额。">
+  <meta property="og:image" content="https://raw.githubusercontent.com/deanjo/settlement-split-demo/main/preview.png">
+  <meta property="og:image:alt" content="美元合成示例按 60/40 分为 63.59 美元和 42.40 美元，并列出退款及费用。">
+  <style>
+    :root { color-scheme:light; --paper:#f6f7f1; --white:#fff; --ink:#23332b; --muted:#626f65; --line:#dce2d8; --green:#285c45; --soft:#ebf0e6; --lime:#bbc97b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:inherit; }
+    button,input { font:inherit; }
+    h1,h2,h3,p { margin:0; }
+    .shell { width:calc(100% - 64px); max-width:1120px; margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:25px 0; border-bottom:1px solid var(--line); }
+    .brand { font-size:18px; font-weight:750; letter-spacing:-.6px; text-decoration:none; }
+    .header-link { font-size:13px; color:var(--muted); text-underline-offset:4px; }
+    .header-nav { display:flex; align-items:center; gap:22px; }
+    .languages { display:flex; align-items:center; gap:9px; white-space:nowrap; font-size:13px; }
+    .languages a { text-underline-offset:4px; }
+    .languages [aria-current=page] { font-weight:650; text-decoration:none; }
+    .language-hint { margin-top:18px; color:var(--green); font-size:14px; }
+    .language-hint a { text-underline-offset:4px; }
+    .hero { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:65px; align-items:center; padding:72px 0 66px; }
+    h1 { font-family:"Instrument Serif",Georgia,serif; font-size:clamp(43px,5.4vw,65px); line-height:1.06; letter-spacing:-2.5px; font-weight:400; }
+    .intro { color:var(--muted); margin-top:24px; max-width:440px; font-size:17px; line-height:1.65; }
+    .buy { display:inline-flex; justify-content:center; align-items:center; background:var(--green); color:white; border:1px solid var(--green); border-radius:6px; padding:13px 19px; text-decoration:none; font-size:14px; font-weight:650; line-height:1.4; }
+    .buy:hover { background:#1f4a37; }
+    .hero .buy { margin-top:30px; }
+    .delivery-note { font-size:12px; color:var(--muted); margin-top:12px; max-width:365px; }
+    .sample { min-width:0; background:var(--white); border:1px solid var(--line); border-radius:13px; box-shadow:0 16px 45px #23332b08; }
+    .sample-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px 24px; border-bottom:1px solid var(--line); }
+    .sample-top h2 { font-size:15px; font-weight:650; }
+    .sample-top span { color:var(--muted); font-size:12px; }
+    .sample-body { padding:23px 24px 24px; }
+    .summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding-bottom:24px; }
+    .summary dt { color:var(--muted); font-size:11px; margin-bottom:5px; }
+    .summary dd { margin:0; font-size:21px; font-weight:600; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
+    .summary .net { color:var(--green); }
+    dl { margin:0; }
+    .source-list { padding:15px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .source { display:flex; justify-content:space-between; gap:15px; padding:4px 0; font-size:12px; color:var(--muted); }
+    .source span:last-child { color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .controls { margin-top:23px; }
+    .control-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .control-heading label { font-size:13px; font-weight:600; }
+    .percentage { display:flex; align-items:center; gap:5px; font-size:13px; }
+    .percentage input { width:65px; padding:6px 7px; border:1px solid #c7d2c4; border-radius:5px; color:var(--ink); background:white; font-size:14px; }
+    input[type=range] { display:block; width:100%; margin:18px 0 22px; accent-color:var(--green); cursor:pointer; }
+    .allocations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .allocation-label { font-size:12px; color:var(--muted); }
+    .allocation-amount { font-size:clamp(28px,3.3vw,37px); line-height:1.25; letter-spacing:-1.5px; font-weight:550; font-variant-numeric:tabular-nums; margin-top:5px; }
+    .allocation-bar { display:flex; height:7px; border-radius:5px; background:var(--soft); overflow:hidden; margin-top:18px; }
+    .allocation-bar span:first-child { width:60%; background:var(--green); }
+    .allocation-bar span:last-child { width:40%; background:var(--lime); }
+    .rounding { font-size:11px; color:var(--muted); margin-top:13px; line-height:1.55; }
+    .error { color:#9c342c; font-size:12px; margin:9px 0; }
+    [hidden] { display:none!important; }
+    .details { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:39px; padding:36px 0 43px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .details h2 { font-size:15px; margin-bottom:9px; letter-spacing:-.2px; }
+    .details p { color:var(--muted); font-size:13px; line-height:1.7; }
+    .download { display:flex; justify-content:space-between; align-items:center; gap:35px; padding:38px 0 35px; }
+    .download h2 { font-family:"Instrument Serif",Georgia,serif; font-size:30px; font-weight:400; letter-spacing:-.7px; }
+    .download p { max-width:670px; margin-top:8px; font-size:13px; color:var(--muted); line-height:1.7; }
+    .download .price { flex:none; font-size:13px; font-weight:600; }
+    footer { padding:20px 0 28px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); display:flex; justify-content:space-between; gap:20px; }
+    :focus-visible { outline:3px solid #9cad55; outline-offset:4px; }
+    @media (max-width:900px) { .hero { gap:35px; padding:50px 0; } h1 { font-size:50px; } .summary dd { font-size:19px; } .sample-top,.sample-body { padding-left:20px; padding-right:20px; } .details { gap:25px; } }
+    @media (max-width:720px) { .shell { width:calc(100% - 40px); max-width:510px; } header { padding:20px 0; } .hero { grid-template-columns:1fr; gap:36px; padding:37px 0 38px; } h1 { font-size:clamp(43px,9vw,56px); max-width:460px; } .intro { margin-top:18px; font-size:16px; } .hero .buy { margin-top:24px; } .details { grid-template-columns:1fr; gap:23px; padding:30px 0; } .download { align-items:start; flex-direction:column; gap:16px; padding:28px 0; } footer { flex-direction:column; gap:5px; } .allocation-amount { font-size:35px; } }
+    @media (max-width:360px) { .summary { grid-template-columns:1fr 1fr; row-gap:15px; } .summary>div:last-child { grid-column:1/-1; } .summary dd { font-size:21px; } .sample-top { align-items:start; flex-direction:column; gap:3px; } .allocation-amount { font-size:29px; } .allocations { gap:12px; } .buy { padding:13px 14px; font-size:13px; } }
+    @media (max-width:720px) { .contents-link { display:none; } .header-nav { gap:0; } }
+    body { font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    h1 { font-family:"Songti SC",STSong,serif; font-size:clamp(40px,4.7vw,56px); line-height:1.22; letter-spacing:-1px; }
+    .download h2 { font-family:"Songti SC",STSong,serif; line-height:1.35; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#top">Settlement Split</a>
+      <div class="header-nav">
+        <a class="header-link contents-link" href="#included">完整版内容</a>
+        <nav class="languages" aria-label="语言"><a href="../index.html" lang="en">English</a><span aria-hidden="true">/</span><a href="index.html" lang="zh-Hans" aria-current="page">中文</a></nav>
+      </div>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="headline">
+        <div>
+          <h1 id="headline">入账净额，<br>两人清楚分账。</h1>
+          <p class="intro">适用于两位合伙人，在同一币种资金池内分配已核实的入账净额。先扣除退款、费用与调整，再按约定比例计算。无需下载，直接用下方合成示例免费试算。</p>
+
+          <a class="buy" data-checkout-link href="https://checkout.dodopayments.com/buy/pdt_0NtBMBvSY5mOei54w30f9?quantity=1">购买离线完整版 · 12 美元</a>
+          <p class="delivery-note">一次性 12 美元，通过 Dodo 另行交付 ZIP 下载包。离线完整版目前为英文界面。核对分成后，由你自行转账。</p>
+        </div>
+        <section class="sample" aria-labelledby="sample-title">
+          <div class="sample-top">
+            <h2 id="sample-title">免费试算</h2>
+            <span>美元合成示例</span>
+          </div>
+          <div class="sample-body">
+            <dl class="summary">
+              <div><dt>入账金额</dt><dd>$125.00</dd></div>
+              <div><dt>退款、费用与调整</dt><dd>−$19.01</dd></div>
+              <div><dt>入账净额</dt><dd class="net">$105.99</dd></div>
+            </dl>
+            <div class="source-list" aria-label="合成示例来源明细">
+              <div class="source"><span>销售入账</span><span>+$125.00</span></div>
+              <div class="source"><span>退款</span><span>−$14.00</span></div>
+              <div class="source"><span>费用及其他调整</span><span>−$5.01</span></div>
+            </div>
+            <div class="controls">
+              <div class="control-heading">
+                <label for="share-number">合伙人 A 的比例</label>
+                <div class="percentage"><input id="share-number" type="number" min="0" max="100" step="1" inputmode="numeric" value="60" aria-describedby="share-error"><span>%</span></div>
+              </div>
+              <input id="share-range" type="range" min="0" max="100" step="1" value="60" aria-label="合伙人 A 的分成百分比">
+              <p id="share-error" class="error" role="alert" hidden>请输入 0 到 100 之间的整数百分比。</p>
+            </div>
+            <div class="allocations" aria-live="polite" aria-atomic="true">
+              <div><p class="allocation-label">合伙人 A · <span id="percent-a">60</span>%</p><p class="allocation-amount" id="amount-a">$63.59</p></div>
+              <div><p class="allocation-label">合伙人 B · <span id="percent-b">40</span>%</p><p class="allocation-amount" id="amount-b">$42.40</p></div>
+            </div>
+            <div class="allocation-bar" aria-hidden="true"><span id="bar-a"></span><span id="bar-b"></span></div>
+            <p class="rounding">按整数美分计算。A 的份额四舍五入到分，恰好半分时向远离零的方向舍入。B 获得精确余数，两人金额合计始终等于入账净额。</p>
+            <noscript><p class="rounding">启用 JavaScript 后可调整比例。当前显示 60/40 的试算结果。</p></noscript>
+          </div>
+        </section>
+      </section>
+      <section class="details" aria-label="适用范围与完整版功能">
+        <div>
+          <h2>两位合伙人，共同核对基数</h2>
+          <p>离线完整版可导入已核实的 CSV 净额明细。设置 A、B 的比例，核对原始行与汇总，再导出可追溯的分成对账单。</p>
+        </div>
+        <div>
+          <h2>退款和费用一起算清</h2>
+          <p>退款、费用和其他负数明细会先从资金池扣除，再进行分成。每种币种分别汇总，以精确整数运算计算。</p>
+        </div>
+        <div>
+          <h2>支持七种币种</h2>
+          <p>美元 USD、欧元 EUR、英镑 GBP、加元 CAD、澳元 AUD、日元 JPY 和科威特第纳尔 KWD。按币种保留精度，日元使用整数，第纳尔保留三位小数。</p>
+        </div>
+      </section>
+      <section class="download" id="included" aria-labelledby="included-title">
+        <div>
+          <h2 id="included-title">保存在自己电脑上的离线工具。</h2>
+          <p>ZIP 下载包包含英文界面的离线 HTML 工具、合成示例数据、快速上手指南，以及可选的 Dodo 打款明细 JSON 转换脚本。转换脚本将明细与独立核实的打款总额对账。如有未归属差额，需要你明确选择是否按相同比例参与分成。</p>
+        </div>
+        <p class="price">一次性 12 美元 · ZIP 下载包</p>
+      </section>
+    </main>
+    <footer><span>Settlement Split</span><span>本页为免费公共试算，全部金额均为合成示例。</span></footer>
+  </div>
+  <script>
+    'use strict';
+    const range = document.getElementById('share-range');
+    const number = document.getElementById('share-number');
+    const error = document.getElementById('share-error');
+    const sampleNet = 10599n;
+
+    function cents(value) {
+      const whole = value / 100n;
+      const fraction = (value % 100n).toString().padStart(2, '0');
+      return '$' + whole.toString() + '.' + fraction;
+    }
+
+    function render(value) {
+      if (!/^\d{1,3}$/.test(value) || Number(value) > 100) {
+        error.hidden = false;
+        number.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      const share = Number(value);
+      const amountA = (sampleNet * BigInt(share) + 50n) / 100n;
+      const amountB = sampleNet - amountA;
+      error.hidden = true;
+      number.removeAttribute('aria-invalid');
+      number.value = String(share);
+      range.value = String(share);
+      document.getElementById('percent-a').textContent = String(share);
+      document.getElementById('percent-b').textContent = String(100 - share);
+      document.getElementById('amount-a').textContent = cents(amountA);
+      document.getElementById('amount-b').textContent = cents(amountB);
+      document.getElementById('bar-a').style.width = share + '%';
+      document.getElementById('bar-b').style.width = (100 - share) + '%';
+    }
+
+    range.addEventListener('input', () => render(range.value));
+    number.addEventListener('input', () => render(number.value));
+  </script>
+</body>
+</html>
