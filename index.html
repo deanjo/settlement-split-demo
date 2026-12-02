@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An offline worksheet for splitting a verified settlement between two people. Include refunds and fees, calculate precise shares, and export a statement.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Settlement Split — an exact split of your settled net</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Settlement Split · Try a two-partner payout">
+  <meta property="og:description" content="Try a $105.99 sample payout. Adjust the split, then see how the offline tool turns settled entries into partner statements.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/deanjo/settlement-split-demo/main/preview.png">
+  <meta property="og:image:alt" content="A synthetic USD settlement split into $63.59 and $42.40, with refunds and fees visible.">
+  <style>
+    :root { color-scheme:light; --paper:#f6f7f1; --white:#fff; --ink:#23332b; --muted:#626f65; --line:#dce2d8; --green:#285c45; --soft:#ebf0e6; --lime:#bbc97b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:inherit; }
+    button,input { font:inherit; }
+    h1,h2,h3,p { margin:0; }
+    .shell { width:calc(100% - 64px); max-width:1120px; margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:25px 0; border-bottom:1px solid var(--line); }
+    .brand { font-size:18px; font-weight:750; letter-spacing:-.6px; text-decoration:none; }
+    .header-link { font-size:13px; color:var(--muted); text-underline-offset:4px; }
+    .hero { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:65px; align-items:center; padding:72px 0 66px; }
+    h1 { font-family:"Instrument Serif",Georgia,serif; font-size:clamp(43px,5.4vw,65px); line-height:1.06; letter-spacing:-2.5px; font-weight:400; }
+    .intro { color:var(--muted); margin-top:24px; max-width:440px; font-size:17px; line-height:1.65; }
+    .buy { display:inline-flex; justify-content:center; align-items:center; background:var(--green); color:white; border:1px solid var(--green); border-radius:6px; padding:13px 19px; text-decoration:none; font-size:14px; font-weight:650; line-height:1.4; }
+    .buy:hover { background:#1f4a37; }
+    .hero .buy { margin-top:30px; }
+    .delivery-note { font-size:12px; color:var(--muted); margin-top:12px; max-width:365px; }
+    .sample { min-width:0; background:var(--white); border:1px solid var(--line); border-radius:13px; box-shadow:0 16px 45px #23332b08; }
+    .sample-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px 24px; border-bottom:1px solid var(--line); }
+    .sample-top h2 { font-size:15px; font-weight:650; }
+    .sample-top span { color:var(--muted); font-size:12px; }
+    .sample-body { padding:23px 24px 24px; }
+    .summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding-bottom:24px; }
+    .summary dt { color:var(--muted); font-size:11px; margin-bottom:5px; }
+    .summary dd { margin:0; font-size:21px; font-weight:600; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
+    .summary .net { color:var(--green); }
+    dl { margin:0; }
+    .source-list { padding:15px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .source { display:flex; justify-content:space-between; gap:15px; padding:4px 0; font-size:12px; color:var(--muted); }
+    .source span:last-child { color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .controls { margin-top:23px; }
+    .control-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .control-heading label { font-size:13px; font-weight:600; }
+    .percentage { display:flex; align-items:center; gap:5px; font-size:13px; }
+    .percentage input { width:65px; padding:6px 7px; border:1px solid #c7d2c4; border-radius:5px; color:var(--ink); background:white; font-size:14px; }
+    input[type=range] { display:block; width:100%; margin:18px 0 22px; accent-color:var(--green); cursor:pointer; }
+    .allocations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .allocation-label { font-size:12px; color:var(--muted); }
+    .allocation-amount { font-size:clamp(28px,3.3vw,37px); line-height:1.25; letter-spacing:-1.5px; font-weight:550; font-variant-numeric:tabular-nums; margin-top:5px; }
+    .allocation-bar { display:flex; height:7px; border-radius:5px; background:var(--soft); overflow:hidden; margin-top:18px; }
+    .allocation-bar span:first-child { width:60%; background:var(--green); }
+    .allocation-bar span:last-child { width:40%; background:var(--lime); }
+    .rounding { font-size:11px; color:var(--muted); margin-top:13px; line-height:1.55; }
+    .error { color:#9c342c; font-size:12px; margin:9px 0; }
+    [hidden] { display:none!important; }
+    .details { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:39px; padding:36px 0 43px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .details h2 { font-size:15px; margin-bottom:9px; letter-spacing:-.2px; }
+    .details p { color:var(--muted); font-size:13px; line-height:1.7; }
+    .download { display:flex; justify-content:space-between; align-items:center; gap:35px; padding:38px 0 35px; }
+    .download h2 { font-family:"Instrument Serif",Georgia,serif; font-size:30px; font-weight:400; letter-spacing:-.7px; }
+    .download p { max-width:670px; margin-top:8px; font-size:13px; color:var(--muted); line-height:1.7; }
+    .download .price { flex:none; font-size:13px; font-weight:600; }
+    footer { padding:20px 0 28px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); display:flex; justify-content:space-between; gap:20px; }
+    :focus-visible { outline:3px solid #9cad55; outline-offset:4px; }
+    @media (max-width:900px) { .hero { gap:35px; padding:50px 0; } h1 { font-size:50px; } .summary dd { font-size:19px; } .sample-top,.sample-body { padding-left:20px; padding-right:20px; } .details { gap:25px; } }
+    @media (max-width:720px) { .shell { width:calc(100% - 40px); max-width:510px; } header { padding:20px 0; } .hero { grid-template-columns:1fr; gap:36px; padding:37px 0 38px; } h1 { font-size:clamp(43px,9vw,56px); max-width:460px; } .intro { margin-top:18px; font-size:16px; } .hero .buy { margin-top:24px; } .details { grid-template-columns:1fr; gap:23px; padding:30px 0; } .download { align-items:start; flex-direction:column; gap:16px; padding:28px 0; } footer { flex-direction:column; gap:5px; } .allocation-amount { font-size:35px; } }
+    @media (max-width:360px) { .summary { grid-template-columns:1fr 1fr; row-gap:15px; } .summary>div:last-child { grid-column:1/-1; } .summary dd { font-size:21px; } .sample-top { align-items:start; flex-direction:column; gap:3px; } .allocation-amount { font-size:29px; } .allocations { gap:12px; } .buy { padding:13px 14px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#top">Settlement Split</a>
+      <a class="header-link" href="#included">What's included</a>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="headline">
+        <div>
+          <h1>A clear split of<br>your settled net.</h1>
+          <p class="intro">An offline worksheet for two people sharing one currency pool. Bring your verified settlement entries, include refunds and fees, and export the agreed split.</p>
+          <a class="buy" data-checkout-link href="https://checkout.dodopayments.com/buy/pdt_0NtBMBvSY5mOei54w30f9?quantity=1">Buy the offline tool · $12</a>
+          <p class="delivery-note">The downloadable ZIP is delivered separately through Dodo after purchase.</p>
+        </div>
+        <section class="sample" aria-labelledby="sample-title">
+          <div class="sample-top">
+            <h2 id="sample-title">Try the split</h2>
+            <span>Synthetic USD sample</span>
+          </div>
+          <div class="sample-body">
+            <dl class="summary">
+              <div><dt>Credits</dt><dd>$125.00</dd></div>
+              <div><dt>Adjustments</dt><dd>−$19.01</dd></div>
+              <div><dt>Settled net</dt><dd class="net">$105.99</dd></div>
+            </dl>
+            <div class="source-list" aria-label="Synthetic source entries">
+              <div class="source"><span>Sales credits</span><span>+$125.00</span></div>
+              <div class="source"><span>Refunds</span><span>−$14.00</span></div>
+              <div class="source"><span>Fees and other adjustments</span><span>−$5.01</span></div>
+            </div>
+            <div class="controls">
+              <div class="control-heading">
+                <label for="share-number">Partner A's share</label>
+                <div class="percentage"><input id="share-number" type="number" min="0" max="100" step="1" inputmode="numeric" value="60" aria-describedby="share-error"><span>%</span></div>
+              </div>
+              <input id="share-range" type="range" min="0" max="100" step="1" value="60" aria-label="Partner A's percentage">
+              <p id="share-error" class="error" role="alert" hidden>Enter a whole percentage from 0 to 100.</p>
+            </div>
+            <div class="allocations" aria-live="polite" aria-atomic="true">
+              <div><p class="allocation-label">Partner A · <span id="percent-a">60</span>%</p><p class="allocation-amount" id="amount-a">$63.59</p></div>
+              <div><p class="allocation-label">Partner B · <span id="percent-b">40</span>%</p><p class="allocation-amount" id="amount-b">$42.40</p></div>
+            </div>
+            <div class="allocation-bar" aria-hidden="true"><span id="bar-a"></span><span id="bar-b"></span></div>
+            <p class="rounding">Calculated in integer cents. A is rounded to the nearest cent, with halves away from zero. B receives the exact remainder.</p>
+            <noscript><p class="rounding">Enable JavaScript to adjust this sample. The displayed result uses a 60/40 split.</p></noscript>
+          </div>
+        </section>
+      </section>
+      <section class="details" aria-label="Product scope">
+        <div>
+          <h2>Two partners, one agreed basis</h2>
+          <p>Import signed net entries from a verified CSV. Set A and B's percentages, review the source rows and totals, and export a traceable statement.</p>
+        </div>
+        <div>
+          <h2>Refunds and fees stay visible</h2>
+          <p>Negative entries reduce the pool before it is split. Each currency is calculated independently with exact integer arithmetic.</p>
+        </div>
+        <div>
+          <h2>Seven supported currencies</h2>
+          <p>USD, EUR, GBP, CAD, AUD, JPY and KWD. Currency precision is preserved, including whole yen and three-decimal Kuwaiti dinars.</p>
+        </div>
+      </section>
+      <section class="download" id="included" aria-labelledby="included-title">
+        <div>
+          <h2>A small tool you keep on your computer.</h2>
+          <p>The ZIP includes the offline HTML tool, synthetic example data, a quick-start guide, and an optional Python converter for exported Dodo payout-detail JSON. The converter checks the total against your independently verified payout and requires an explicit choice for unattributed balances.</p>
+        </div>
+        <p class="price">$12 · downloadable ZIP</p>
+      </section>
+    </main>
+    <footer><span>Settlement Split</span><span>This interactive preview uses synthetic data.</span></footer>
+  </div>
+  <script>
+    'use strict';
+    const range = document.getElementById('share-range');
+    const number = document.getElementById('share-number');
+    const error = document.getElementById('share-error');
+    const sampleNet = 10599n;
+
+    function cents(value) {
+      const whole = value / 100n;
+      const fraction = (value % 100n).toString().padStart(2, '0');
+      return '$' + whole.toString() + '.' + fraction;
+    }
+
+    function render(value) {
+      if (!/^\d{1,3}$/.test(value) || Number(value) > 100) {
+        error.hidden = false;
+        number.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      const share = Number(value);
+      const amountA = (sampleNet * BigInt(share) + 50n) / 100n;
+      const amountB = sampleNet - amountA;
+      error.hidden = true;
+      number.removeAttribute('aria-invalid');
+      number.value = String(share);
+      range.value = String(share);
+      document.getElementById('percent-a').textContent = String(share);
+      document.getElementById('percent-b').textContent = String(100 - share);
+      document.getElementById('amount-a').textContent = cents(amountA);
+      document.getElementById('amount-b').textContent = cents(amountB);
+      document.getElementById('bar-a').style.width = share + '%';
+      document.getElementById('bar-b').style.width = (100 - share) + '%';
+    }
+
+    range.addEventListener('input', () => render(range.value));
+    number.addEventListener('input', () => render(number.value));
+  </script>
+</body>
+</html>
