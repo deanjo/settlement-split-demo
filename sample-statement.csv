@@ -1,0 +1,17 @@
+﻿"Settlement Split statement","1.0"
+"Source file","prepared-example.csv"
+"Data basis","User-confirmed settled net entries in major currency units"
+"Rounding","Per-currency aggregate; Partner A nearest minor unit, half away from zero; Partner B exact remainder"
+"Partner A","Partner A","60%"
+"Partner B","Partner B","40%"
+
+"Currency","Positive entries","Negative adjustments","Settled net","Partner A amount","Partner B amount","Source entries"
+"USD","125.00","-19.01","105.99","63.59","42.40","6"
+
+"CSV line","Source reference","Currency","Signed net amount"
+"2","sample_sale_a","USD","100.00"
+"3","sample_fee_a","USD","-4.40"
+"4","sample_sale_b","USD","25.00"
+"5","sample_refund","USD","-14.00"
+"6","sample_fee_b","USD","-0.60"
+"7","__DODO_UNATTRIBUTED_APPLY_SAME_SPLIT__","USD","-0.01"
