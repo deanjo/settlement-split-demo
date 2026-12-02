@@ -12,6 +12,12 @@ Try a two-partner payout calculation using a synthetic ledger. Sales credits of 
 
 The **[full offline tool is $12, paid once through Dodo](https://checkout.dodopayments.com/buy/pdt_0NtBMBvSY5mOei54w30f9?quantity=1)**. Import your settled net entries, keep refunds and fees traceable, and export statements for two partners. The download includes sample files and an optional local converter for Dodo payout-breakdown JSON. Files stay on your device. You arrange transfers separately.
 
+## Using a Stripe automatic payout
+
+Export the **Itemized payout reconciliation** CSV for one automatic payout. If the report spans several payouts, filter to one `automatic_payout_id` first. Select `balance_transaction_id` as the source reference, `currency` as currency, and `net` as the signed amount. The report gives net amounts in major currency units, such as dollars. The fees on each row are already accounted for. Check the total against the settlement you intend to share before confirming it. [Stripe report instructions](https://docs.stripe.com/reports/payout-reconciliation)
+
+A [four-row synthetic example](examples/stripe-automatic-payout/input.csv) run through the offline tool produced [this statement](examples/stripe-automatic-payout/statement.csv). Two sales, a refund and a fee left **$197.61**. With a 60/40 allocation, the shares were **$118.57** and **$79.04**. This check used the documented CSV columns. Stripe API JSON uses different units, and manual or instant payouts need separate reconciliation.
+
 ## 中文说明
 
 两位合伙人要分的是结算后实际剩下的钱。一笔 125 美元的销售，扣掉 14 美元退款和 5.01 美元费用，还剩 105.99 美元。六四分后，两人分别是 63.59 和 42.40 美元。

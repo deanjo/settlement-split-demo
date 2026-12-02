@@ -1,0 +1,5 @@
+﻿automatic_payout_id,balance_transaction_id,reporting_category,currency,gross,fee,net
+po_SYNTHETIC_0001,txn_SYNTHETIC_sale_01,charge,usd,150.00,4.65,145.35
+po_SYNTHETIC_0001,txn_SYNTHETIC_sale_02,charge,usd,80.00,2.62,77.38
+po_SYNTHETIC_0001,txn_SYNTHETIC_refund_01,refund,usd,-25.00,0.00,-25.00
+po_SYNTHETIC_0001,txn_SYNTHETIC_fee_01,fee,usd,0.00,0.12,-0.12

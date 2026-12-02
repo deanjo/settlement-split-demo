@@ -1,0 +1,15 @@
+﻿"Settlement Split statement","1.0"
+"Source file","synthetic-stripe-payout.csv"
+"Data basis","User-confirmed settled net entries in major currency units"
+"Rounding","Per-currency aggregate; Partner A nearest minor unit, half away from zero; Partner B exact remainder"
+"Partner A","Review Partner A","60%"
+"Partner B","Review Partner B","40%"
+
+"Currency","Positive entries","Negative adjustments","Settled net","Partner A amount","Partner B amount","Source entries"
+"USD","222.73","-25.12","197.61","118.57","79.04","4"
+
+"CSV line","Source reference","Currency","Signed net amount"
+"2","txn_SYNTHETIC_sale_01","USD","145.35"
+"3","txn_SYNTHETIC_sale_02","USD","77.38"
+"4","txn_SYNTHETIC_refund_01","USD","-25.00"
+"5","txn_SYNTHETIC_fee_01","USD","-0.12"
