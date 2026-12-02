@@ -7,3 +7,9 @@ Try a two-partner payout calculation using a synthetic ledger. Sales credits of 
 ![The offline tool displaying a synthetic payout](preview.png)
 
 The **[full offline tool is $12, paid once through Dodo](https://checkout.dodopayments.com/buy/pdt_0NtBMBvSY5mOei54w30f9?quantity=1)**. Import your settled net entries, keep refunds and fees traceable, and export statements for two partners. The download includes sample files and an optional local converter for Dodo payout-breakdown JSON. Files stay on your device. You arrange transfers separately.
+
+## 中文说明
+
+两位合伙人要分的是结算后实际剩下的钱。一笔 125 美元的销售，扣掉 14 美元退款和 5.01 美元费用，还剩 105.99 美元。六四分后，两人分别是 63.59 和 42.40 美元。
+
+[在线试算](https://settlement-split.netlify.app/)只用合成样例，可以直接拖动比例。需要用自己的账单时，[12 美元一次性购买](https://checkout.dodopayments.com/buy/pdt_0NtBMBvSY5mOei54w30f9?quantity=1)，下载 ZIP，解压后双击 `index.html`。完整工具是英文界面，在本机导入净额 CSV，按币种分别计算，导出的表保留每笔退款、费用和来源编号。双方可据此核对并自行转账。
