@@ -2,7 +2,7 @@
 
 Try a two-partner payout calculation using a synthetic ledger. Sales credits of $125.00 and adjustments of −$19.01 leave $105.99 to split. At 60/40 the partners receive $63.59 and $42.40. Adjust the percentage to see how rounding preserves the full payout.
 
-**[Open the demo HTML file](https://github.com/deanjo/settlement-split-demo/releases/latest/download/settlement-split-demo.html)** by downloading it and opening it in your browser.
+**[Try the interactive demo](https://settlement-split.netlify.app/)** in your browser, or [download the demo HTML file](https://github.com/deanjo/settlement-split-demo/releases/latest/download/settlement-split-demo.html) to try it offline.
 
 ![The offline tool displaying a synthetic payout](preview.png)
 
