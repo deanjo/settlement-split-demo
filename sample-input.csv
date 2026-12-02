@@ -1,0 +1,7 @@
+reference,currency,net_amount
+sample_sale_a,USD,100.00
+sample_fee_a,USD,-4.40
+sample_sale_b,USD,25.00
+sample_refund,USD,-14.00
+sample_fee_b,USD,-0.60
+__DODO_UNATTRIBUTED_APPLY_SAME_SPLIT__,USD,-0.01
